@@ -28,6 +28,24 @@ jobs:
           cache: maven
       # Os testes sobem um PostgreSQL de verdade embutido: não precisa de serviço extra.
       - run: ./mvnw -B -ntp verify
+      # Teste que falhou vira anotação no GitHub, com nome e mensagem, sem precisar abrir o log.
+      - name: Apontar testes que falharam
+        if: failure()
+        run: |
+          python3 - <<'PY'
+          import glob, xml.etree.ElementTree as ET
+          for path in glob.glob("target/surefire-reports/TEST-*.xml"):
+              for case in ET.parse(path).getroot().iter("testcase"):
+                  for problem in list(case.findall("failure")) + list(case.findall("error")):
+                      name = f"{case.get('classname', '').split('.')[-1]}.{case.get('name')}"
+                      text = (problem.get("message") or "").strip()
+                      # Contexto que não sobe: a causa de verdade está no último "Caused by".
+                      causes = [l.strip() for l in (problem.text or "").splitlines() if l.strip().startswith("Caused by")]
+                      if causes:
+                          text += " | " + causes[-1]
+                      text = text.replace("%", "%25").replace("\r", "").replace("\n", " ")[:1500]
+                      print(f"::error title={name}::{text}")
+          PY
 
   sentinel:
     name: sentinel (Go)
