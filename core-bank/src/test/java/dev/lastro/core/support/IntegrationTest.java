@@ -67,6 +67,10 @@ public abstract class IntegrationTest {
         registry.add("spring.datasource.url", () -> LocalPostgres.url(POSTGRES));
         registry.add("lastro.security.allow-generated-key", () -> "true");
         registry.add("lastro.cdi.schedule", () -> "false");
+        // Cada classe com @MockitoBean ganha um contexto, e cada contexto, um pool. Com 10 conexões
+        // paradas por pool, poucos contextos esgotavam o PostgreSQL e as disputas ficavam esperando conexão.
+        registry.add("spring.datasource.hikari.minimum-idle", () -> "1");
+        registry.add("spring.datasource.hikari.idle-timeout", () -> "10000");
         registry.add("lastro.sentinel.worker", () -> "false");
         registry.add("lastro.assistant.api-key", () -> "");
         registry.add("lastro.helpdesk.n8n-webhook-url", () -> "");

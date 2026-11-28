@@ -51,7 +51,7 @@ public final class LocalPostgres {
         try {
             EmbeddedPostgres postgres = builder
                     .setServerConfig("shared_buffers", "64MB")
-                    .setServerConfig("max_connections", "40")
+                    .setServerConfig("max_connections", "120")
                     .start();
             createDatabase(postgres);
             prepareSentinel(postgres.getJdbcUrl("postgres", DATABASE));
