@@ -71,7 +71,9 @@ class VaultFlowTest extends IntegrationTest {
     void simultaneousEqualDepositsMoveMoneyOnce() throws Exception {
         String id = create("Reserva", null, null);
         String key = id();
-        List<JsonNode> results = contend(ana.accountId(), 8, () -> body(move(id, "deposits", 100_00, key)));
+        // Quatro pedidos: cada um pode usar duas conexões, e oito esgotariam o pool de dez. Quem espera
+        // conexão não aparece como travado, e o teste ficava esperando para sempre.
+        List<JsonNode> results = contend(ana.accountId(), 4, () -> body(move(id, "deposits", 100_00, key)));
         assertThat(results).allMatch(result -> result.has("id"));
         assertThat(new HashSet<>(results)).hasSize(1);
         assertThat(checking()).isEqualTo(900_00);

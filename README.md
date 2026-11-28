@@ -2,10 +2,14 @@
 
 # Lastro Bank
 
+[![CI](https://github.com/smulkkkkk/lastro-bank/actions/workflows/ci.yml/badge.svg)](https://github.com/smulkkkkk/lastro-bank/actions/workflows/ci.yml)
+
 Banco digital de demonstração em **Java**, **Go**, **PostgreSQL** e **React**. Todo o dinheiro é
 fictício.
 
-> Em construção: a base do `core-bank` e o site já funcionam. O andamento está no fim da página.
+Pix com antifraude, cartões com aproximação, crédito e empréstimo, caixinhas com CDI, investimentos
+com cotação real, boleto e recarga, bolhas de cashback, Open Finance simulado, avisos ao vivo e chat
+com IA. Roda com um `docker compose up`, e o CI testa os três serviços a cada push.
 
 ## Telas
 
@@ -142,7 +146,18 @@ Cada caixinha é um aquário que enche até a meta, e o Lino infla conforme voc�
 
 ## Rodar
 
-Precisa do JDK 25, do Go 1.27 e do Node 22.12 ou mais novo. O PostgreSQL vem embutido, sem Docker.
+Com Docker, tudo de uma vez:
+
+```bash
+cp .env.example .env
+docker compose up --build
+```
+
+E abra `http://localhost:8088`. Para colocar num servidor, com https e chave própria, veja
+[docs/publicar.md](docs/publicar.md).
+
+Sem Docker, para desenvolver: precisa do JDK 25, do Go 1.27 e do Node 22.12 ou mais novo. O
+PostgreSQL vem embutido.
 
 No Windows, dê dois cliques em `iniciar.cmd`: ele sobe a API e o site e abre
 `http://localhost:5173`.
@@ -212,7 +227,7 @@ A API sobe em `http://localhost:8080`.
 - [x] Avisos ao vivo, chat com IA e atendimento no WhatsApp
 - [x] Bolhas e descontos nas lojas parceiras
 - [x] Outros bancos e aproximação simulada
-- [ ] Docker, CI e publicação
+- [x] Docker, CI e publicação
 
 O plano completo está em [produto](docs/superpowers/specs/2026-11-24-lastro-v2-produto.md) e na
 [especificação base](docs/superpowers/specs/2026-11-24-lastro-bank-design.md).

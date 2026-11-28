@@ -107,7 +107,9 @@ class OpenFinanceFlowTest extends IntegrationTest {
     @Test
     void expiredConsentStopsSharing() throws Exception {
         String id = connected(ALL).get("id").asString();
-        jdbc.sql("UPDATE core.consent SET expires_at = now() - interval '1 minute' WHERE id = :id")
+        // Pelo relógio dos testes, não pelo do banco: os dois não marcam a mesma hora.
+        jdbc.sql("UPDATE core.consent SET expires_at = :at WHERE id = :id")
+                .param("at", java.time.OffsetDateTime.ofInstant(clock.instant().minusSeconds(60), java.time.ZoneOffset.UTC))
                 .param("id", UUID.fromString(id)).update();
         JsonNode consent = body(api.read("/open-finance/consents")).get(0);
         assertThat(consent.get("status").asString()).isEqualTo("EXPIRED");

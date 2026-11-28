@@ -110,7 +110,9 @@ class BillFlowTest extends IntegrationTest {
         JsonNode boleto = sample();
         String line = boleto.get("line").asString();
         Customer bia = newCustomer();
-        List<Integer> statuses = contend(ana.accountId(), 2, () -> {
+        // Segura a conta de lojistas, que os dois pagamentos travam depois da linha do boleto: um fica
+        // na trava da conta, o outro na do boleto. Segurar a conta da Ana deixava a Bia passar direto.
+        List<Integer> statuses = contend(dev.lastro.core.ledger.LedgerService.MERCHANTS_ACCOUNT, 2, () -> {
             Customer who = statusesTurn() ? ana : bia;
             return new ApiClient(mvc, who.bearer()).send("/bills/boletos/pay", "{\"line\":\"" + line + "\"}",
                     UUID.randomUUID().toString()).getStatus();
