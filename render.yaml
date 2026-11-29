@@ -1,0 +1,92 @@
+# Publicação no Render (plano grátis). O Render lê este arquivo do GitHub e cria tudo.
+# Os endereços abaixo supõem que os nomes estavam livres; se o Render der outro endereço a algum
+# serviço, troque aqui também.
+#
+# Limites do grátis: os serviços dormem depois de 15 minutos sem uso (a primeira abertura demora
+# perto de um minuto) e o banco grátis vence em 30 dias.
+
+databases:
+  - name: lastro-db
+    plan: free
+    databaseName: lastro
+    user: lastro
+
+services:
+  - type: web
+    name: lastro-bank-core
+    runtime: docker
+    plan: free
+    dockerfilePath: ./core-bank/Dockerfile
+    dockerContext: ./core-bank
+    healthCheckPath: /actuator/health
+    envVars:
+      - key: DB_HOST
+        fromDatabase: { name: lastro-db, property: host }
+      - key: DB_PORT
+        fromDatabase: { name: lastro-db, property: port }
+      - key: DB_NAME
+        fromDatabase: { name: lastro-db, property: database }
+      - key: CORE_DB_USER
+        fromDatabase: { name: lastro-db, property: user }
+      - key: CORE_DB_PASSWORD
+        fromDatabase: { name: lastro-db, property: password }
+      - key: LASTRO_SENTINEL_URL
+        value: https://lastro-bank-sentinel.onrender.com
+      - key: LASTRO_SENTINEL_SECRET
+        generateValue: true
+      - key: LASTRO_ALLOWED_ORIGINS
+        value: https://lastro-bank.onrender.com
+      # Sem chave fixa, gera uma a cada início: quando o serviço dorme e acorda, as sessões caem.
+      - key: LASTRO_SECURITY_ALLOWGENERATEDKEY
+        value: "true"
+      # 512 MB de memória no grátis: heap menor e um coletor que gasta pouco.
+      - key: JAVA_TOOL_OPTIONS
+        value: "-XX:MaxRAMPercentage=55 -XX:+UseSerialGC -Xss512k -XX:TieredStopAtLevel=1"
+
+  - type: web
+    name: lastro-bank-sentinel
+    runtime: docker
+    plan: free
+    dockerfilePath: ./sentinel/Dockerfile
+    dockerContext: ./sentinel
+    healthCheckPath: /healthz
+    envVars:
+      - key: SENTINEL_SECRET
+        fromService: { type: web, name: lastro-bank-core, envVarKey: LASTRO_SENTINEL_SECRET }
+      - key: SENTINEL_DB_URL
+        fromDatabase: { name: lastro-db, property: connectionString }
+      # O banco grátis tem um usuário só: o sentinel cria o próprio schema.
+      - key: SENTINEL_CREATE_SCHEMA
+        value: "true"
+      - key: SENTINEL_JWKS_URL
+        value: https://lastro-bank-core.onrender.com/.well-known/jwks.json
+
+  # O site encaminha /api e /live para os serviços: tudo na mesma origem, como com o nginx.
+  - type: web
+    name: lastro-bank
+    runtime: static
+    buildCommand: cd web && npm ci && npm run build
+    staticPublishPath: web/dist
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+    routes:
+      - type: rewrite
+        source: /api/*
+        destination: https://lastro-bank-core.onrender.com/api/*
+      - type: rewrite
+        source: /live/*
+        destination: https://lastro-bank-sentinel.onrender.com/*
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    headers:
+      - path: /*
+        name: X-Frame-Options
+        value: DENY
+      - path: /*
+        name: X-Content-Type-Options
+        value: nosniff
+      - path: /*
+        name: Referrer-Policy
+        value: same-origin
