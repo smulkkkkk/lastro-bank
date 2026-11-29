@@ -19,7 +19,7 @@ func open(t *testing.T) *Postgres {
 	if url == "" {
 		t.Skip("SENTINEL_TEST_DB não definido")
 	}
-	p, err := Open(context.Background(), url)
+	p, err := Open(context.Background(), url, false)
 	if err != nil {
 		t.Fatal(err)
 	}

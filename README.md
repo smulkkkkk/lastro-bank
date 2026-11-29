@@ -11,6 +11,8 @@ Pix com antifraude, cartões com aproximação, crédito e empréstimo, caixinha
 com cotação real, boleto e recarga, bolhas de cashback, Open Finance simulado, avisos ao vivo e chat
 com IA. Roda com um `docker compose up`, e o CI testa os três serviços a cada push.
 
+Como as partes conversam e por que foram feitas assim: [docs/arquitetura.md](docs/arquitetura.md).
+
 ## Telas
 
 ![Página inicial no tema noite](docs/images/inicial-noite.png)

@@ -2,7 +2,8 @@ spring:
   application:
     name: core-bank
   datasource:
-    url: ${CORE_DB_URL:jdbc:postgresql://localhost:5433/lastro}
+    # Ou a URL inteira, ou as partes (é assim que o Render entrega o banco).
+    url: ${CORE_DB_URL:jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5433}/${DB_NAME:lastro}}
     username: ${CORE_DB_USER:lastro_core}
     password: ${CORE_DB_PASSWORD:}
     hikari:
@@ -20,7 +21,8 @@ spring:
       enabled: true
 
 server:
-  port: ${CORE_PORT:8080}
+  # PORT é a porta que plataformas como o Render escolhem.
+  port: ${CORE_PORT:${PORT:8080}}
   error:
     include-message: never
 

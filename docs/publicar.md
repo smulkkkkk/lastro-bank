@@ -15,6 +15,23 @@ docker compose up --build
 Abra `http://localhost:8088`. Para desligar: `docker compose down` (os dados ficam no volume
 `pgdata`; `docker compose down -v` apaga tudo).
 
+## No Render (grátis)
+
+O arquivo [render.yaml](../render.yaml) descreve tudo: banco, core-bank, sentinel e o site, que
+encaminha `/api` e `/live` para os serviços.
+
+1. Entre em [render.com](https://render.com) com a sua conta do GitHub.
+2. **New** → **Blueprint** e escolha o repositório `lastro-bank` (e o branch).
+3. Confira os serviços listados e clique em **Apply**. O primeiro build leva uns 10 minutos.
+4. Se o Render der a algum serviço um endereço diferente de `lastro-bank-core`,
+   `lastro-bank-sentinel` ou `lastro-bank` com `.onrender.com`, troque no `render.yaml` e faça push.
+
+Limites do plano grátis:
+- os serviços dormem depois de 15 minutos sem uso; a primeira abertura demora perto de um minuto;
+- o banco grátis vence em 30 dias;
+- o banco tem um usuário só, então no Render o sentinel e o core-bank dividem o usuário (cada um
+  no seu schema). No Docker e nos testes, cada serviço tem o seu.
+
 ## Num servidor
 
 Qualquer servidor Linux com Docker e uns 2 GB de memória serve.

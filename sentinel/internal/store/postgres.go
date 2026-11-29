@@ -33,7 +33,9 @@ type Postgres struct {
 	pool *pgxpool.Pool
 }
 
-func Open(ctx context.Context, url string) (*Postgres, error) {
+// Open conecta e cria as tabelas. createSchema serve para bancos com um usuário só (como o grátis
+// do Render); com usuários separados, quem cria o schema é o administrador.
+func Open(ctx context.Context, url string, createSchema bool) (*Postgres, error) {
 	config, err := pgxpool.ParseConfig(url)
 	if err != nil {
 		return nil, fmt.Errorf("endereço do banco: %w", err)
@@ -43,7 +45,11 @@ func Open(ctx context.Context, url string) (*Postgres, error) {
 	if err != nil {
 		return nil, err
 	}
-	if _, err := pool.Exec(ctx, schema+notificationSchema); err != nil {
+	ddl := schema + notificationSchema
+	if createSchema {
+		ddl = "CREATE SCHEMA IF NOT EXISTS sentinel;" + ddl
+	}
+	if _, err := pool.Exec(ctx, ddl); err != nil {
 		pool.Close()
 		return nil, fmt.Errorf("criar tabelas: %w", err)
 	}

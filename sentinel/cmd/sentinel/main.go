@@ -31,12 +31,16 @@ func run(log *slog.Logger) error {
 	}
 	url := env("SENTINEL_DB_URL", "postgres://lastro_sentinel@localhost:5433/lastro")
 	addr := env("SENTINEL_ADDR", "127.0.0.1:8081")
+	// Plataformas como o Render escolhem a porta e avisam em PORT.
+	if port := os.Getenv("PORT"); port != "" && os.Getenv("SENTINEL_ADDR") == "" {
+		addr = ":" + port
+	}
 	jwks := env("SENTINEL_JWKS_URL", "http://127.0.0.1:8080/.well-known/jwks.json")
 
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 
-	db, err := store.Open(ctx, url)
+	db, err := store.Open(ctx, url, os.Getenv("SENTINEL_CREATE_SCHEMA") == "true")
 	if err != nil {
 		return err
 	}
